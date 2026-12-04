@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Reddit+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 35, 26, 19;
+  --background-rgb: 255, 248, 245;
+}
+
+body {
+  color: #231A13;
+  background-color: #FFF8F5;
+  font-family: 'Reddit Sans', sans-serif;
+  min-height: 100vh;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+/* Tactile Neo-Brutalist button press */
+.tactile-btn {
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+.tactile-btn:active {
+  transform: translateY(2px);
+}
+
+/* Custom sleek scrollbar styled with ink */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF1E9;
+}
+::-webkit-scrollbar-thumb {
+  background: #DBC2B0;
+  border-radius: 9999px;
+  border: 1px solid #1C1917;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F48C25;
+}

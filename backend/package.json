@@ -1,0 +1,7 @@
+{
+  "name": "smart-pet-care-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "python run_server.py"
+  }
+}

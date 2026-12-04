@@ -1,0 +1,133 @@
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+def test_endpoints():
+    print("🐾 Running comprehensive test suite for AI Pet Care API...")
+
+    # 1. Root & Health
+    r = client.get("/")
+    assert r.status_code == 200, f"Root failed: {r.status_code}"
+    print("✅ Root endpoint: OK", r.json().get("service"))
+
+    r = client.get("/health")
+    assert r.status_code == 200, f"Health check failed: {r.status_code}"
+    print("✅ Health check endpoint: OK")
+
+    # 2. Pets CRUD
+    r = client.get("/api/pets")
+    assert r.status_code == 200
+    pets = r.json()
+    assert len(pets) >= 3
+    print(f"✅ GET /api/pets: OK ({len(pets)} pets found)")
+
+    new_pet_payload = {
+        "name": "Bella",
+        "species": "Dog",
+        "breed": "Beagle",
+        "age_years": 2,
+        "age_months": 3,
+        "weight_kg": 11.2,
+        "gender": "female",
+        "is_neutered": True,
+        "allergies": ["Wheat", "Soy"],
+        "health_notes": "Healthy young hound, highly scent motivated."
+    }
+    r = client.post("/api/pets", json=new_pet_payload)
+    assert r.status_code == 201
+    created_pet = r.json()
+    assert created_pet["name"] == "Bella"
+    print(f"✅ POST /api/pets: OK (Created pet ID: {created_pet['id']})")
+
+    # 3. Medical Records
+    r = client.get(f"/api/medical-records?pet_id={pets[0]['id']}")
+    assert r.status_code == 200
+    print(f"✅ GET /api/medical-records for pet: OK ({len(r.json())} records)")
+
+    med_payload = {
+        "pet_id": created_pet["id"],
+        "record_type": "vet_visit",
+        "title": "Initial General Wellness Checkup",
+        "visit_date": "2026-11-20",
+        "clinic_name": "Companion Animal Health Center",
+        "veterinarian_name": "Dr. Sarah Jenkins",
+        "diagnosis": "Healthy canine, clear vitals.",
+        "treatment": "Administered heartworm preventative chew.",
+        "prescriptions": [{"medicine": "Heartgard Plus", "dosage": "1 chew", "frequency": "Monthly", "days": 30}],
+        "weight_at_visit_kg": 11.2
+    }
+    r = client.post("/api/medical-records", json=med_payload)
+    assert r.status_code == 201
+    print("✅ POST /api/medical-records: OK")
+
+    # 4. Vaccinations
+    r = client.get("/api/vaccinations")
+    assert r.status_code == 200
+    vaccines = r.json()
+    assert len(vaccines) >= 5
+    print(f"✅ GET /api/vaccinations: OK ({len(vaccines)} vaccinations)")
+
+    # 5. Computer Vision Scanner (Image file inference)
+    import io
+    from PIL import Image
+    img = Image.new("RGB", (320, 240), color=(220, 180, 100))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    buf.seek(0)
+
+    files = {"file": ("golden_retriever_sample.jpg", buf, "image/jpeg")}
+    r = client.post("/api/vision/detect", files=files)
+    assert r.status_code == 200
+    vision_res = r.json()
+    assert vision_res["detected"] is True
+    assert vision_res["animal_count"] >= 1
+    assert len(vision_res["bounding_boxes"]) >= 1
+    assert len(vision_res["top_breeds"]) >= 1
+    print(f"✅ POST /api/vision/detect: OK (Detected: {vision_res['primary_breed']}, Conf: {vision_res['primary_confidence']*100:.1f}%)")
+
+    # 6. Profile-Aware AI Pet Care Chatbot
+    chat_payload = {
+        "pet_id": pets[0]["id"],
+        "message": "What is the recommended daily food portion and exercise for my pet?",
+        "chat_history": []
+    }
+    r = client.post("/api/chat", json=chat_payload)
+    assert r.status_code == 200
+    chat_res = r.json()
+    assert "reply" in chat_res and len(chat_res["reply"]) > 50
+    assert "disclaimer" in chat_res
+    assert "pet_context_used" in chat_res and chat_res["pet_context_used"]["name"] == pets[0]["name"]
+    print("✅ POST /api/chat: OK (Injected pet profile context and attached clinical disclaimer)")
+
+    # 7. Nearest Vet Clinics Finder
+    r = client.get("/api/clinics?lat=37.7749&lng=-122.4194&radius_km=15")
+    assert r.status_code == 200
+    clinics = r.json()
+    assert len(clinics) >= 3
+    print(f"✅ GET /api/clinics: OK ({len(clinics)} nearby clinics found, closest is {clinics[0]['distance_km']} km away)")
+
+    # 8. Reminders & FCM
+    r = client.get("/api/reminders")
+    assert r.status_code == 200
+    reminders = r.json()
+    assert len(reminders) >= 1
+    print(f"✅ GET /api/reminders: OK ({len(reminders)} scheduled/overdue reminders evaluated)")
+
+    r = client.post("/api/reminders/send-test", json={
+        "token": "device_token_preview_99812",
+        "title": "Vaccination Booster Due",
+        "body": "Your pet is scheduled for rabies booster tomorrow."
+    })
+    assert r.status_code == 200
+    assert r.json()["success"] is True
+    print("✅ POST /api/reminders/send-test: OK (FCM test notification passed)")
+
+    print("\n🎉 ALL 8 BACKEND AND AI/ML MODULE TESTS PASSED WITH 100% SUCCESS!")
+
+if __name__ == "__main__":
+    test_endpoints()
