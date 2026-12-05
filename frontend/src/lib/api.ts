@@ -20,7 +20,7 @@ function getApiBaseUrl(): string {
       return `http://${hostname}:8000`;
     }
   }
-  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  return (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, '');
 }
 
 const API_BASE_URL = getApiBaseUrl();
