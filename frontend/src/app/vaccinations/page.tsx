@@ -58,6 +58,7 @@ function VaccinationsContent() {
   async function handleCreateVaccine(data: VaccinationCreate) {
     const created = await createVaccination(data);
     setVaccinations([...vaccinations, created]);
+    window.dispatchEvent(new Event('petcare:data-updated'));
   }
 
   async function handleMarkComplete(vac: Vaccination) {
@@ -68,7 +69,7 @@ function VaccinationsContent() {
         origin: { y: 0.7 },
         colors: ['#F48C25', '#15803D', '#C7D2FE', '#FDE68A'],
       });
-    } catch (e) {
+    } catch {
       // quiet confetti fallback
     }
 
@@ -82,18 +83,35 @@ function VaccinationsContent() {
         v.id === vac.id ? { ...v, status: 'completed', administered_date: todayStr } : v
       )
     );
+    window.dispatchEvent(new Event('petcare:data-updated'));
   }
 
   async function handleDelete(vacId: string) {
     if (confirm('Delete this vaccination schedule entry?')) {
       await deleteVaccination(vacId);
       setVaccinations(vaccinations.filter((v) => v.id !== vacId));
+      window.dispatchEvent(new Event('petcare:data-updated'));
     }
   }
 
   const dueSoonCount = vaccinations.filter(
     (v) => v.status === 'upcoming' || v.status === 'overdue'
   ).length;
+
+  // Dynamic 5-day calendar strip centered on today
+  const weekDays = [-2, -1, 0, 1, 2].map((offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    const iso = d.toISOString().split('T')[0];
+    const hasDue = vaccinations.some((v) => (v.next_due_date || v.due_date) === iso);
+    return {
+      iso,
+      weekday: d.toLocaleDateString('en-US', { weekday: 'short' }),
+      dayNum: String(d.getDate()).padStart(2, '0'),
+      isToday: offset === 0,
+      hasDue,
+    };
+  });
 
   return (
     <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-8 pt-4 md:pt-6 pb-28 md:pb-12 flex flex-col gap-6">
@@ -164,31 +182,37 @@ function VaccinationsContent() {
             </div>
           </div>
 
-          {/* Compact Week Calendar Strip */}
+          {/* Dynamic 5-Day Week Calendar Strip */}
           <section
-            aria-label="Upcoming week calendar"
+            aria-label="Current week calendar"
             className="rounded-2xl bg-white border-2 border-ink border-b-4 p-4 grid grid-cols-5 gap-2 text-center shadow-sm"
           >
-            <div className="py-2.5 rounded-xl flex flex-col items-center gap-0.5">
-              <span className="font-body text-xs text-light-on-surface-variant font-medium">Fri</span>
-              <span className="font-headline font-bold text-sm text-ink">27</span>
-            </div>
-            <div className="py-2.5 rounded-xl flex flex-col items-center gap-0.5">
-              <span className="font-body text-xs text-light-on-surface-variant font-medium">Sat</span>
-              <span className="font-headline font-bold text-sm text-ink">28</span>
-            </div>
-            <div className="py-2.5 rounded-xl flex flex-col items-center gap-0.5">
-              <span className="font-body text-xs text-light-on-surface-variant font-medium">Sun</span>
-              <span className="font-headline font-bold text-sm text-ink">29</span>
-            </div>
-            <div className="py-2.5 rounded-xl bg-brand-orange text-on-brand-orange border-2 border-ink flex flex-col items-center gap-0.5 shadow-sm">
-              <span className="font-headline font-bold text-xs">Mon</span>
-              <span className="font-headline font-black text-sm">30</span>
-            </div>
-            <div className="py-2.5 rounded-xl flex flex-col items-center gap-0.5">
-              <span className="font-body text-xs text-light-on-surface-variant font-medium">Tue</span>
-              <span className="font-headline font-bold text-sm text-ink">01</span>
-            </div>
+            {weekDays.map((day) => (
+              <div
+                key={day.iso}
+                className={`py-2.5 rounded-xl flex flex-col items-center gap-0.5 relative ${
+                  day.isToday
+                    ? 'bg-brand-orange text-on-brand-orange border-2 border-ink shadow-sm'
+                    : ''
+                }`}
+              >
+                <span
+                  className={`text-xs ${
+                    day.isToday
+                      ? 'font-headline font-bold'
+                      : 'font-body text-light-on-surface-variant font-medium'
+                  }`}
+                >
+                  {day.weekday}
+                </span>
+                <span className={`text-sm text-ink ${day.isToday ? 'font-headline font-black' : 'font-headline font-bold'}`}>
+                  {day.dayNum}
+                </span>
+                {day.hasDue && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-ink mt-0.5" title="Vaccination due" />
+                )}
+              </div>
+            ))}
           </section>
 
           {/* Schedule / Add Action Button */}
@@ -272,7 +296,7 @@ function VaccinationsContent() {
 
                     <div className="flex items-center justify-between pt-2 border-t border-light-outline-variant">
                       <span className="font-mono text-xs font-semibold text-light-on-surface-variant">
-                        {vac.due_date || vac.next_due_date || 'Nov 30 · 10:30 AM'}
+                        Due: {vac.next_due_date || vac.due_date || 'Scheduled'}
                       </span>
 
                       <div className="flex items-center gap-2">

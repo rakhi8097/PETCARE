@@ -128,11 +128,20 @@ export interface ChatMessage {
   created_at?: string;
 }
 
+export interface RetrievedSource {
+  title: string;
+  source_type: string;
+  score: number;
+  snippet: string;
+}
+
 export interface ChatResponse {
   reply: string;
   pet_context_used?: any;
   disclaimer: string;
   suggested_followups: string[];
+  retrieved_sources?: RetrievedSource[];
+  rag_engine?: string;
 }
 
 export interface Clinic {

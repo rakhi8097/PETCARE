@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Pet, VaccinationCreate } from '@/lib/types';
 
 interface VaccineModalProps {
@@ -32,6 +32,21 @@ export function VaccineModal({
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setPetId(defaultPetId || pets[0]?.id || '');
+      setVaccineName('');
+      setCategory('vaccination');
+      setDiseaseTargeted('');
+      setAdministeredDate(new Date().toISOString().split('T')[0]);
+      const nextYr = new Date();
+      nextYr.setFullYear(nextYr.getFullYear() + 1);
+      setNextDueDate(nextYr.toISOString().split('T')[0]);
+      setNotes('');
+      setError(null);
+    }
+  }, [isOpen, defaultPetId, pets]);
 
   if (!isOpen) return null;
 
@@ -130,8 +145,8 @@ export function VaccineModal({
               >
                 <option value="vaccination">Vaccination</option>
                 <option value="deworming">Deworming</option>
-                <option value="flea_tick">Flea & Tick Prevention</option>
-                <option value="heartworm">Heartworm</option>
+                <option value="flea_tick">Flea &amp; Tick Prevention</option>
+                <option value="medication">Heartworm / Medication</option>
               </select>
             </div>
           </div>

@@ -17,14 +17,21 @@ export function NotificationCenter({ reminders, onClose }: NotificationCenterPro
   async function handleSendTest() {
     setLoading(true);
     setTestStatus(null);
+    const primaryReminder = reminders[0];
+    const title = primaryReminder
+      ? `🐾 PawPal AI Reminder: ${primaryReminder.title}`
+      : '🐾 PawPal AI Reminder: Wellness Check';
+    const body = primaryReminder
+      ? `${primaryReminder.pet_name}: ${primaryReminder.message}`
+      : 'All your pet vaccinations are currently up to date.';
     try {
       const res = await sendTestNotification(
         'fcm-sample-belagavi-vet-preview',
-        '🐾 PawPal AI Reminder: Vaccination Due',
-        "Ember's Rabies Booster is due in 3 days. Tap to review clinics."
+        title,
+        body
       );
       setTestStatus(res.message || 'Push alert triggered via FCM!');
-    } catch (e: any) {
+    } catch {
       setTestStatus('Notification simulated successfully.');
     } finally {
       setLoading(false);
@@ -32,7 +39,7 @@ export function NotificationCenter({ reminders, onClose }: NotificationCenterPro
   }
 
   return (
-    <div className="absolute right-0 top-14 w-80 sm:w-96 bg-white rounded-2xl border-2 border-ink border-b-4 z-50 overflow-hidden shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150">
+    <div className="absolute right-0 top-14 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl border-2 border-ink border-b-4 z-50 overflow-hidden shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150">
       {/* Header */}
       <div className="p-4 bg-brand-orange text-on-brand-orange border-b-2 border-ink flex items-center justify-between">
         <div className="flex items-center gap-2">

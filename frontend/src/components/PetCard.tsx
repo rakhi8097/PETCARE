@@ -1,12 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Pet } from '@/lib/types';
 
 interface PetCardProps {
   pet: Pet;
   index?: number;
+  overdueCount?: number;
   onEdit: (pet: Pet) => void;
   onDelete: (petId: string) => void;
   isSelected?: boolean;
@@ -22,8 +23,21 @@ const PASTEL_THEMES = [
   { bg: 'bg-pastel-lilac', text: 'text-on-pastel-lilac' },
 ];
 
-export function PetCard({ pet, index = 0, onEdit, onDelete, isSelected, onSelect }: PetCardProps) {
+export function PetCard({
+  pet,
+  index = 0,
+  overdueCount = 0,
+  onEdit,
+  onDelete,
+  isSelected,
+  onSelect,
+}: PetCardProps) {
   const theme = PASTEL_THEMES[index % PASTEL_THEMES.length];
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [pet.photo_url]);
 
   return (
     <div
@@ -34,22 +48,29 @@ export function PetCard({ pet, index = 0, onEdit, onDelete, isSelected, onSelect
     >
       {/* Top Image + Badges */}
       <div className="relative rounded-lg overflow-hidden border border-ink bg-white">
-        {pet.photo_url ? (
+        {pet.photo_url && !imgError ? (
           <img
             src={pet.photo_url}
             alt={pet.name}
-            className="w-full h-32 sm:h-36 object-cover"
+            onError={() => setImgError(true)}
+            className="w-full h-36 sm:h-40 object-cover"
           />
         ) : (
-          <div className="w-full h-32 sm:h-36 flex flex-col items-center justify-center bg-light-surface-container text-ink">
+          <div className="w-full h-36 sm:h-40 flex flex-col items-center justify-center bg-light-surface-container text-ink">
             <span className="material-symbols-outlined text-4xl text-brand-orange">pets</span>
             <span className="font-headline text-xs font-bold mt-1">{pet.species}</span>
           </div>
         )}
 
-        {/* Health status pill */}
-        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-success-container text-on-success-container border border-ink font-label text-[11px] font-bold">
-          Healthy
+        {/* Health / Vaccine status pill */}
+        <span
+          className={`absolute top-2 right-2 px-2 py-0.5 rounded-full border border-ink font-label text-[11px] font-bold ${
+            overdueCount > 0
+              ? 'bg-pastel-pink text-light-error'
+              : 'bg-success-container text-on-success-container'
+          }`}
+        >
+          {overdueCount > 0 ? `${overdueCount} Due` : 'Healthy'}
         </span>
 
         {/* Gender / Neutered Tag */}
@@ -61,13 +82,14 @@ export function PetCard({ pet, index = 0, onEdit, onDelete, isSelected, onSelect
       {/* Pet Info */}
       <div className="flex flex-col gap-1">
         <span className="font-body text-xs text-light-on-surface-variant font-medium">
-          {pet.breed} · {pet.age_years > 0 ? `${pet.age_years}y ` : ''}{pet.age_months}m · {pet.weight_kg} kg
+          {pet.breed} · {pet.age_years > 0 ? `${pet.age_years}y ` : ''}
+          {pet.age_months}m · {pet.weight_kg} kg
         </span>
-        <div className="flex items-center justify-between">
-          <h3 className="font-headline font-black text-lg text-ink">{pet.name}</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-headline font-black text-lg text-ink truncate">{pet.name}</h3>
           {pet.allergies && pet.allergies.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-ink text-[10px] font-bold">
-              {pet.allergies.length} Allergies
+            <span className="px-1.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-ink text-[10px] font-bold shrink-0">
+              {pet.allergies.length} {pet.allergies.length === 1 ? 'Allergy' : 'Allergies'}
             </span>
           )}
         </div>
@@ -80,7 +102,7 @@ export function PetCard({ pet, index = 0, onEdit, onDelete, isSelected, onSelect
             href={`/chat?petId=${pet.id}`}
             onClick={(e) => e.stopPropagation()}
             title="Ask AI about this pet"
-            className="p-1.5 rounded-full bg-white text-ink border border-ink hover:bg-brand-orange hover:text-white transition-colors"
+            className="p-1.5 rounded-full bg-white text-ink border border-ink hover:bg-brand-orange hover:text-ink transition-colors"
           >
             <span className="material-symbols-outlined text-base">auto_awesome</span>
           </Link>
@@ -96,6 +118,7 @@ export function PetCard({ pet, index = 0, onEdit, onDelete, isSelected, onSelect
 
         <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onEdit(pet);
@@ -106,6 +129,7 @@ export function PetCard({ pet, index = 0, onEdit, onDelete, isSelected, onSelect
             <span className="material-symbols-outlined text-base">edit</span>
           </button>
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               if (confirm(`Are you sure you want to delete ${pet.name}'s profile?`)) {

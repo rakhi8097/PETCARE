@@ -25,6 +25,9 @@ export function Navbar() {
       }
     }
     loadReminders();
+    const handleRefresh = () => loadReminders();
+    window.addEventListener('petcare:data-updated', handleRefresh);
+    return () => window.removeEventListener('petcare:data-updated', handleRefresh);
   }, [user]);
 
   const hasUrgent = reminders.some((r) => r.status === 'overdue' || r.status === 'urgent');

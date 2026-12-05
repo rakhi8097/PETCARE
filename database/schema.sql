@@ -263,7 +263,7 @@ INSERT INTO public.pets (id, user_id, name, species, breed, age_years, age_month
 VALUES
 ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000001', 'Max', 'Dog', 'Golden Retriever', 3, 2, 31.5, 'male', TRUE, 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80', ARRAY['Chicken by-products', 'Pollen'], 'Energetic, prone to mild ear infections during monsoon. Sensitive stomach.'),
 ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000001', 'Luna', 'Cat', 'Siamese', 2, 6, 4.2, 'female', TRUE, 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80', ARRAY['Fish oil'], 'Indoor cat, very vocal. Regular dental cleaning recommended.'),
-('33333333-3333-3333-3333-333333333333', '00000000-0000-0000-0000-000000000001', 'Rocky', 'Dog', 'German Shepherd', 1, 4, 28.0, 'male', FALSE, 'https://images.unsplash.com/photo-1589941013453-ec89f33b5455?auto=format&fit=crop&w=600&q=80', ARRAY[]::TEXT[], 'High stamina, currently completing obedience training. Hip joints check clear.')
+('33333333-3333-3333-3333-333333333333', '00000000-0000-0000-0000-000000000001', 'Rocky', 'Dog', 'German Shepherd', 1, 4, 28.0, 'male', FALSE, '/images/german-shepherd.jpg', ARRAY[]::TEXT[], 'High stamina, currently completing obedience training. Hip joints check clear.')
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. Insert Seed Medical Records

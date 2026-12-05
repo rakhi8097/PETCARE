@@ -327,7 +327,7 @@ function getFallbackPets(): Pet[] {
       weight_kg: 28.0,
       gender: 'male',
       is_neutered: false,
-      photo_url: 'https://images.unsplash.com/photo-1589941013453-ec89f33b5455?auto=format&fit=crop&w=600&q=80',
+      photo_url: '/images/german-shepherd.jpg',
       allergies: [],
       health_notes: 'High stamina, currently completing obedience training. Hip screen normal.',
     }

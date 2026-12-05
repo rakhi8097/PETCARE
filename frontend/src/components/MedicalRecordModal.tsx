@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Pet, MedicalRecordCreate } from '@/lib/types';
 
 interface MedicalRecordModalProps {
@@ -34,6 +34,21 @@ export function MedicalRecordModal({
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setPetId(defaultPetId || pets[0]?.id || '');
+      setRecordType('vet_visit');
+      setTitle('');
+      setVisitDate(new Date().toISOString().split('T')[0]);
+      setDiagnosis('');
+      setTreatment('');
+      setWeightAtVisit('');
+      setNotes('');
+      setPrescriptions([]);
+      setError(null);
+    }
+  }, [isOpen, defaultPetId, pets]);
 
   if (!isOpen) return null;
 
@@ -172,10 +187,12 @@ export function MedicalRecordModal({
                 className="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-xs font-headline font-bold text-ink focus:outline-none"
               >
                 <option value="vet_visit">Vet Consultation</option>
+                <option value="diagnosis">Clinical Diagnosis</option>
                 <option value="prescription">Prescription / Medication</option>
                 <option value="surgery">Surgery / Dental</option>
                 <option value="lab_test">Lab / Blood Test</option>
-                <option value="allergy">Allergy Report</option>
+                <option value="allergy_note">Allergy Report</option>
+                <option value="weight_log">Weight Log</option>
               </select>
             </div>
           </div>

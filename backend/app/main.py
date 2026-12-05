@@ -9,8 +9,9 @@ from app.routers import pets, medical, vaccinations, vision, chat, clinics, remi
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print(f"🐾 [Backend] Starting {settings.PROJECT_NAME} v{settings.VERSION}")
-    print(f"🐾 [Backend] Gemini API Key configured: {'YES' if bool(settings.GEMINI_API_KEY) else 'NO (using fallback)'}")
-    print(f"🐾 [Backend] Google Maps Places Key configured: {'YES' if bool(settings.GOOGLE_MAPS_API_KEY) else 'NO (using fallback)'}")
+    print(f"🐾 [Backend] Groq RAG API Key configured: {'YES' if bool(settings.GROK_API_KEY) else 'NO (using offline RAG)'}")
+    print(f"🐾 [Backend] Vision API Key configured: {'YES' if bool(settings.VISION_API_KEY) else 'NO (using local MobileNetV2)'}")
+    print(f"🐾 [Backend] Map Key configured: {'YES' if bool(settings.MAPBOX_ACCESS_TOKEN or settings.GOOGLE_MAPS_API_KEY) else 'NO (using curated fallback)'}")
     print(f"🐾 [Backend] FCM Server Key configured: {'YES' if bool(settings.FCM_SERVER_KEY) else 'NO (using fallback)'}")
     yield
     print(f"🐾 [Backend] Shutting down.")

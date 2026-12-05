@@ -12,17 +12,17 @@ const SAMPLE_TEST_CASES = [
   {
     name: 'Golden Retriever',
     species: 'Dog',
-    url: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80',
+    url: '/images/dog-category.jpg',
   },
   {
     name: 'Siamese Cat',
     species: 'Cat',
-    url: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80',
+    url: '/images/cat-category.jpg',
   },
   {
-    name: 'Chow Chow',
+    name: 'German Shepherd',
     species: 'Dog',
-    url: 'https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=600&q=80',
+    url: '/images/german-shepherd.jpg',
   },
   {
     name: 'Holstein Cattle',
@@ -36,12 +36,11 @@ export default function VisionScannerPage() {
   const videoInputRef = useRef<HTMLInputElement | null>(null);
 
   const [scanMode, setScanMode] = useState<'photo' | 'live' | 'video'>('photo');
-  const [imagePreview, setImagePreview] = useState<string | null>(
-    'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80'
-  );
+  const [imagePreview, setImagePreview] = useState<string | null>('/images/dog-category.jpg');
   const [analyzing, setAnalyzing] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
 
@@ -148,7 +147,10 @@ export default function VisionScannerPage() {
 
   async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      setScanMode('photo');
+      return;
+    }
 
     setAnalyzing(true);
     setError(null);
@@ -263,8 +265,8 @@ export default function VisionScannerPage() {
     setAutofillPetData({
       species: (detectionResult.primary_species as any) || 'Dog',
       breed: topBreed?.breed || 'Golden Retriever',
-      photo_url: imagePreview && !imagePreview.startsWith('data:') ? imagePreview : undefined,
-      health_notes: `Detected via High-Accuracy 23-Class MobileNetV2 Scanner (${((topBreed?.confidence || 0.94) * 100).toFixed(1)}% confidence).`,
+      photo_url: imagePreview || undefined,
+      health_notes: `Detected via AI Scanner (${((topBreed?.confidence || 0.94) * 100).toFixed(1)}% confidence).`,
     });
     setAddPetModalOpen(true);
   }
@@ -334,6 +336,21 @@ export default function VisionScannerPage() {
               species, breed, and photo directly to your pet registry.
             </li>
           </ul>
+        </div>
+      )}
+
+      {saveNotice && (
+        <div className="p-3.5 rounded-xl bg-pastel-mint border-2 border-ink text-ink font-body text-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-base text-success">check_circle</span>
+            <span>{saveNotice}</span>
+          </div>
+          <Link
+            href="/dashboard"
+            className="px-3 py-1 rounded-full bg-white border border-ink font-headline text-[11px] font-bold hover:bg-pastel-yellow shrink-0"
+          >
+            View Dashboard →
+          </Link>
         </div>
       )}
 
@@ -466,20 +483,47 @@ export default function VisionScannerPage() {
 
             {/* Detection Count Pill */}
             <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 border-2 border-ink flex items-center gap-1.5 shadow-sm">
-              <span className="w-2.5 h-2.5 rounded-full bg-success border border-ink" />
+              <span
+                className={`w-2.5 h-2.5 rounded-full border border-ink ${
+                  detectionResult?.detected === false ? 'bg-amber-500' : 'bg-success'
+                }`}
+              />
               <span className="font-headline text-xs font-bold text-ink">
-                {analyzing ? 'Scanning...' : `${detectionResult?.animal_count || 1} ${detectionResult?.primary_species || 'Animal'} Detected`}
+                {analyzing
+                  ? 'Scanning...'
+                  : detectionResult?.detected === false
+                  ? 'No Animal Detected'
+                  : `${detectionResult?.animal_count || 1} ${detectionResult?.primary_species || 'Animal'} Detected`}
               </span>
             </div>
 
-            {/* Bounding Box Overlay */}
-            {!analyzing && (
-              <div className="absolute inset-8 border-2 border-brand-orange rounded-lg pointer-events-none">
-                <span className="inline-block -mt-3 ml-2 px-2.5 py-0.5 rounded-full bg-brand-orange text-on-brand-orange border border-ink font-mono text-[11px] font-bold">
-                  {topBreed.species.toLowerCase()} &middot; {confidencePct}%
-                </span>
-              </div>
-            )}
+            {/* Dynamic Bounding Box Overlay */}
+            {!analyzing &&
+              detectionResult?.detected !== false &&
+              (detectionResult?.bounding_boxes?.length ? (
+                detectionResult.bounding_boxes.map((box, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      top: `${Math.max(2, box.ymin * 100)}%`,
+                      left: `${Math.max(2, box.xmin * 100)}%`,
+                      width: `${Math.min(96, Math.max(15, (box.xmax - box.xmin) * 100))}%`,
+                      height: `${Math.min(96, Math.max(15, (box.ymax - box.ymin) * 100))}%`,
+                    }}
+                    className="absolute border-2 border-brand-orange rounded-lg pointer-events-none"
+                  >
+                    <span className="inline-block -mt-3 ml-2 px-2.5 py-0.5 rounded-full bg-brand-orange text-on-brand-orange border border-ink font-mono text-[11px] font-bold">
+                      {topBreed.species.toLowerCase()} &middot; {confidencePct}%
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div className="absolute inset-8 border-2 border-brand-orange rounded-lg pointer-events-none">
+                  <span className="inline-block -mt-3 ml-2 px-2.5 py-0.5 rounded-full bg-brand-orange text-on-brand-orange border border-ink font-mono text-[11px] font-bold">
+                    {topBreed.species.toLowerCase()} &middot; {confidencePct}%
+                  </span>
+                </div>
+              ))}
 
             {analyzing && (
               <div className="absolute inset-0 bg-ink/40 backdrop-blur-xs flex flex-col items-center justify-center text-white">
@@ -653,7 +697,8 @@ export default function VisionScannerPage() {
         onClose={() => setAddPetModalOpen(false)}
         onSubmit={async (petData) => {
           await createPet(petData);
-          alert(`Success! ${petData.name}'s profile was created with detected breed "${petData.breed}".`);
+          setSaveNotice(`Saved ${petData.name} (${petData.breed}) with photo to your pet profiles!`);
+          window.dispatchEvent(new Event('petcare:data-updated'));
         }}
         initialData={autofillPetData}
       />

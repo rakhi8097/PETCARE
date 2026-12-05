@@ -72,16 +72,23 @@ def test_endpoints():
     assert len(vaccines) >= 5
     print(f"✅ GET /api/vaccinations: OK ({len(vaccines)} vaccinations)")
 
-    # 5. Computer Vision Scanner (Image file inference)
-    import io
-    from PIL import Image
-    img = Image.new("RGB", (320, 240), color=(220, 180, 100))
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG")
-    buf.seek(0)
-
-    files = {"file": ("golden_retriever_sample.jpg", buf, "image/jpeg")}
-    r = client.post("/api/vision/detect", files=files)
+    # 5. Computer Vision Scanner (Real animal image inference)
+    sample_img_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "frontend", "public", "images", "german-shepherd.jpg")
+    )
+    if os.path.exists(sample_img_path):
+        with open(sample_img_path, "rb") as f:
+            files = {"file": ("german_shepherd.jpg", f, "image/jpeg")}
+            r = client.post("/api/vision/detect", files=files)
+    else:
+        import io
+        from PIL import Image
+        img = Image.new("RGB", (320, 240), color=(220, 180, 100))
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG")
+        buf.seek(0)
+        files = {"file": ("golden_retriever_sample.jpg", buf, "image/jpeg")}
+        r = client.post("/api/vision/detect", files=files)
     assert r.status_code == 200
     vision_res = r.json()
     assert vision_res["detected"] is True
@@ -102,7 +109,9 @@ def test_endpoints():
     assert "reply" in chat_res and len(chat_res["reply"]) > 50
     assert "disclaimer" in chat_res
     assert "pet_context_used" in chat_res and chat_res["pet_context_used"]["name"] == pets[0]["name"]
-    print("✅ POST /api/chat: OK (Injected pet profile context and attached clinical disclaimer)")
+    assert len(chat_res.get("retrieved_sources", [])) >= 1, "RAG retrieved_sources missing"
+    assert chat_res.get("rag_engine"), "RAG engine metadata missing"
+    print(f"✅ POST /api/chat (RAG): OK ({chat_res['rag_engine']}, {len(chat_res['retrieved_sources'])} sources retrieved)")
 
     # 7. Nearest Vet Clinics Finder
     r = client.get("/api/clinics?lat=37.7749&lng=-122.4194&radius_km=15")
@@ -127,7 +136,12 @@ def test_endpoints():
     assert r.json()["success"] is True
     print("✅ POST /api/reminders/send-test: OK (FCM test notification passed)")
 
-    print("\n🎉 ALL 8 BACKEND AND AI/ML MODULE TESTS PASSED WITH 100% SUCCESS!")
+    # 9. Clean up synthetic test pet from database
+    r = client.delete(f"/api/pets/{created_pet['id']}")
+    assert r.status_code == 204
+    print("✅ DELETE /api/pets: OK (Cleaned up synthetic test record)")
+
+    print("\n🎉 ALL 9 BACKEND, RAG, AND AI/ML MODULE TESTS PASSED WITH 100% SUCCESS!")
 
 if __name__ == "__main__":
     test_endpoints()

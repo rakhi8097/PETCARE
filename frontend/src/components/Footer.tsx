@@ -20,10 +20,10 @@ export function Footer() {
               MobileNetV2 23-Class
             </span>
             <span className="px-2.5 py-1 rounded-full bg-pastel-lavender border border-ink font-mono text-[11px] font-bold">
-              Grok AI
+              Groq RAG AI
             </span>
             <span className="px-2.5 py-1 rounded-full bg-pastel-peach border border-ink font-mono text-[11px] font-bold">
-              Mapbox GL
+              MapTiler / Mapbox GL
             </span>
           </div>
         </div>

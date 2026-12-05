@@ -23,10 +23,10 @@ const FEATURES = [
   },
   {
     icon: 'chat_bubble',
-    title: 'Profile-Aware AI Assistant',
+    title: 'Profile-Aware RAG AI Assistant',
     description:
-      'Ask nutrition, grooming, and wellness questions tailored to your pet’s exact breed, age, and medical context.',
-    badge: 'Context-Aware AI',
+      'Retrieval-Augmented Generation analyzes your pet’s breed, allergies, medical logs, and vaccinations.',
+    badge: 'Groq RAG AI',
     bg: 'bg-pastel-lavender',
   },
   {

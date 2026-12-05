@@ -3,9 +3,10 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Pet, MedicalRecord, MedicalRecordCreate, Vaccination } from '@/lib/types';
-import { getPets, getMedicalRecords, createMedicalRecord, deleteMedicalRecord, getVaccinations } from '@/lib/api';
+import { Pet, PetCreate, MedicalRecord, MedicalRecordCreate, Vaccination } from '@/lib/types';
+import { getPets, updatePet, getMedicalRecords, createMedicalRecord, deleteMedicalRecord, getVaccinations } from '@/lib/api';
 import { MedicalRecordModal } from '@/components/MedicalRecordModal';
+import { AddPetModal } from '@/components/AddPetModal';
 
 function MedicalContent() {
   const searchParams = useSearchParams();
@@ -20,6 +21,8 @@ function MedicalContent() {
   const [isFavorited, setIsFavorited] = useState(true);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editPetModalOpen, setEditPetModalOpen] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -37,10 +40,19 @@ function MedicalContent() {
   }, [initialPetId]);
 
   useEffect(() => {
+    setPhotoError(false);
     if (selectedPetId) {
       loadPetDetails();
     }
   }, [selectedPetId]);
+
+  async function handleUpdatePet(petData: PetCreate) {
+    if (!selectedPet) return;
+    const updated = await updatePet(selectedPet.id, petData);
+    setPets(pets.map((p) => (p.id === updated.id ? updated : p)));
+    setPhotoError(false);
+    window.dispatchEvent(new Event('petcare:data-updated'));
+  }
 
   async function loadPetDetails() {
     setLoading(true);
@@ -71,6 +83,7 @@ function MedicalContent() {
   }
 
   const selectedPet = pets.find((p) => p.id === selectedPetId) || pets[0];
+  const overdueVaccinesCount = vaccines.filter((v) => v.status === 'overdue').length;
 
   return (
     <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-8 pt-4 md:pt-6 pb-28 flex flex-col gap-6">
@@ -117,10 +130,11 @@ function MedicalContent() {
           <div className="lg:col-span-5 flex flex-col gap-4">
             {/* Pet Photo / Illustration Banner */}
             <div className="relative rounded-2xl bg-pastel-lilac border-2 border-ink border-b-4 overflow-hidden shadow-sm">
-              {selectedPet.photo_url ? (
+              {selectedPet.photo_url && !photoError ? (
                 <img
                   src={selectedPet.photo_url}
                   alt={selectedPet.name}
+                  onError={() => setPhotoError(true)}
                   className="w-full h-64 md:h-72 object-cover"
                 />
               ) : (
@@ -129,6 +143,16 @@ function MedicalContent() {
                   <span className="font-headline text-base font-bold mt-2">{selectedPet.name}</span>
                 </div>
               )}
+              <button
+                type="button"
+                onClick={() => setEditPetModalOpen(true)}
+                aria-label="Edit pet profile and photo"
+                title="Edit pet profile & photo"
+                className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-white/95 border-2 border-ink flex items-center gap-1 text-xs font-headline font-bold text-ink hover:bg-pastel-yellow transition-transform active:translate-y-0.5 shadow-md"
+              >
+                <span className="material-symbols-outlined text-sm">edit</span>
+                <span>Edit Photo</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setIsFavorited(!isFavorited)}
@@ -152,18 +176,22 @@ function MedicalContent() {
                 </h2>
                 <p className="font-body text-xs md:text-sm text-light-on-surface-variant flex items-center gap-1 font-medium">
                   <span className="material-symbols-outlined text-base text-brand-orange">verified</span>
-                  {selectedPet.breed} · Belagavi, Karnataka
+                  {selectedPet.species} · {selectedPet.breed}
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border-2 border-ink font-headline text-xs font-bold shadow-sm">
+                <span
+                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full border-2 border-ink font-headline text-xs font-bold shadow-sm ${
+                    overdueVaccinesCount > 0 ? 'bg-pastel-pink text-light-error' : 'bg-white text-ink'
+                  }`}
+                >
                   <span className="material-symbols-outlined text-sm text-brand-orange" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    star
+                    {overdueVaccinesCount > 0 ? 'warning' : 'star'}
                   </span>
-                  98% Health
+                  {overdueVaccinesCount > 0 ? `${overdueVaccinesCount} Due` : 'Up to Date'}
                 </span>
                 <span className="font-mono text-[11px] text-light-on-surface-variant">
-                  {selectedPet.microchip_id ? `Chip #${selectedPet.microchip_id}` : 'Microchip #8842'}
+                  {selectedPet.microchip_id ? `Chip #${selectedPet.microchip_id}` : 'No Microchip ID'}
                 </span>
               </div>
             </section>
@@ -429,13 +457,21 @@ function MedicalContent() {
 
       {/* Modal */}
       {selectedPet && (
-        <MedicalRecordModal
-          isOpen={modalOpen}
-          onClose={() => setModalOpen(false)}
-          onSubmit={handleCreateRecord}
-          pets={pets}
-          defaultPetId={selectedPet.id}
-        />
+        <>
+          <MedicalRecordModal
+            isOpen={modalOpen}
+            onClose={() => setModalOpen(false)}
+            onSubmit={handleCreateRecord}
+            pets={pets}
+            defaultPetId={selectedPet.id}
+          />
+          <AddPetModal
+            isOpen={editPetModalOpen}
+            onClose={() => setEditPetModalOpen(false)}
+            onSubmit={handleUpdatePet}
+            initialData={selectedPet}
+          />
+        </>
       )}
     </div>
   );

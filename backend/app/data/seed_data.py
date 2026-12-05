@@ -291,7 +291,7 @@ SEED_PETS: List[Dict[str, Any]] = [
         "weight_kg": 28.0,
         "gender": "male",
         "is_neutered": False,
-        "photo_url": "https://images.unsplash.com/photo-1589941013453-ec89f33b5455?auto=format&fit=crop&w=600&q=80",
+        "photo_url": "/images/german-shepherd.jpg",
         "microchip_id": "985-1410-0055-771",
         "allergies": [],
         "health_notes": "Very active adolescent shepherd. Currently undergoing agility and obedience training. Hip screen normal."

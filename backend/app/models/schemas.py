@@ -84,6 +84,8 @@ class VaccinationBase(BaseModel):
     reminder_days_before: int = 3
     reminder_sent: bool = False
     notes: Optional[str] = None
+    disease_targeted: Optional[str] = None
+    due_date: Optional[date] = None
 
 class VaccinationCreate(VaccinationBase):
     pass
@@ -168,11 +170,19 @@ class ChatRequest(BaseModel):
     message: str = Field(..., example="What food is best for my pet and how much exercise does it need daily?")
     chat_history: List[ChatMessage] = Field(default_factory=list)
 
+class RetrievedSource(BaseModel):
+    title: str
+    source_type: str
+    score: float
+    snippet: str
+
 class ChatResponse(BaseModel):
     reply: str
     pet_context_used: Optional[Dict[str, Any]] = None
     disclaimer: str = "Notice: AI guidance is for general informational and pet care purposes only. It does not replace professional veterinary examination, diagnosis, or prescription medical treatment."
     suggested_followups: List[str] = Field(default_factory=list)
+    retrieved_sources: List[RetrievedSource] = Field(default_factory=list)
+    rag_engine: Optional[str] = None
 
 # ----------------- CLINICS FINDER SCHEMAS -----------------
 class Clinic(BaseModel):
@@ -185,6 +195,7 @@ class Clinic(BaseModel):
     is_emergency_24x7: bool
     phone: str
     open_now: bool
+    opening_hours: Optional[str] = None
     latitude: float
     longitude: float
     google_maps_url: str
