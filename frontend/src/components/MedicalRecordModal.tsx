@@ -22,7 +22,7 @@ export function MedicalRecordModal({
   const [recordType, setRecordType] = useState<MedicalRecordCreate['record_type']>('vet_visit');
   const [title, setTitle] = useState('');
   const [visitDate, setVisitDate] = useState(new Date().toISOString().split('T')[0]);
-  const [clinicName, setClinicName] = useState('Paws & Claws Vet Clinic, Belagavi');
+  const [clinicName, setClinicName] = useState('Soulmates Vet Hospital, Belagavi');
   const [veterinarianName, setVeterinarianName] = useState('Dr. Sneha Patil, BVSc');
   const [diagnosis, setDiagnosis] = useState('');
   const [treatment, setTreatment] = useState('');
@@ -203,7 +203,7 @@ export function MedicalRecordModal({
               <label className="block font-headline text-xs font-bold text-ink mb-1">Clinic Name</label>
               <input
                 type="text"
-                placeholder="e.g. Paws & Claws Vet Clinic"
+                placeholder="e.g. Soulmates Vet Hospital"
                 value={clinicName}
                 onChange={(e) => setClinicName(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-xs font-body text-ink focus:outline-none"

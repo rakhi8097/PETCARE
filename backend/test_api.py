@@ -113,12 +113,19 @@ def test_endpoints():
     assert chat_res.get("rag_engine"), "RAG engine metadata missing"
     print(f"✅ POST /api/chat (RAG): OK ({chat_res['rag_engine']}, {len(chat_res['retrieved_sources'])} sources retrieved)")
 
-    # 7. Nearest Vet Clinics Finder
-    r = client.get("/api/clinics?lat=37.7749&lng=-122.4194&radius_km=15")
+    # 7. Nearest Vet Clinics Finder (Real OSM + Verified Belagavi)
+    r = client.get("/api/clinics?lat=15.8497&lng=74.5165&radius_km=15")
     assert r.status_code == 200
-    clinics = r.json()
-    assert len(clinics) >= 3
-    print(f"✅ GET /api/clinics: OK ({len(clinics)} nearby clinics found, closest is {clinics[0]['distance_km']} km away)")
+    belagavi_clinics = r.json()
+    assert len(belagavi_clinics) >= 3
+    assert all("SGBIT Companion" not in c["name"] for c in belagavi_clinics), "Fake SGBIT clinic must be removed"
+    print(f"✅ GET /api/clinics (Belagavi): OK ({len(belagavi_clinics)} real clinics found, closest is {belagavi_clinics[0]['distance_km']} km away)")
+
+    r_sf = client.get("/api/clinics?lat=37.7749&lng=-122.4194&radius_km=15")
+    assert r_sf.status_code == 200
+    sf_clinics = r_sf.json()
+    assert all("Belgaum" not in c["name"] and "Belagavi" not in c["address"] for c in sf_clinics), "Must not place Belagavi clinics in SF"
+    print(f"✅ GET /api/clinics (Live OSM SF): OK ({len(sf_clinics)} real clinics found)")
 
     # 8. Reminders & FCM
     r = client.get("/api/reminders")

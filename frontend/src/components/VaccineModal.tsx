@@ -28,7 +28,7 @@ export function VaccineModal({
   oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1);
   const [nextDueDate, setNextDueDate] = useState(oneYearFromNow.toISOString().split('T')[0]);
 
-  const [clinicName, setClinicName] = useState('Paws & Claws Vet Clinic, Belagavi');
+  const [clinicName, setClinicName] = useState('Belgaum Veterinary Hospital');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -200,7 +200,7 @@ export function VaccineModal({
             <label className="block font-headline text-xs font-bold text-ink mb-1">Clinic Name</label>
             <input
               type="text"
-              placeholder="e.g. Paws & Claws Vet Clinic"
+              placeholder="e.g. Belgaum Veterinary Hospital"
               value={clinicName}
               onChange={(e) => setClinicName(e.target.value)}
               className="w-full px-3 py-2 rounded-xl bg-white border-2 border-ink text-xs font-body text-ink focus:outline-none"

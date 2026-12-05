@@ -440,7 +440,7 @@ function MedicalContent() {
                       </p>
                       <div className="pt-2 border-t border-light-outline-variant flex items-center justify-between text-xs font-mono text-light-on-surface-variant">
                         <span>Due: {v.due_date || v.next_due_date}</span>
-                        <span>{v.clinic_name || 'Paws & Claws Clinic'}</span>
+                        <span>{v.clinic_name || 'Belgaum Veterinary Hospital'}</span>
                       </div>
                     </article>
                   ))

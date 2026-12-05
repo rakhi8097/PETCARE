@@ -395,41 +395,8 @@ function getFallbackVaccinations(): Vaccination[] {
   ];
 }
 
-function getFallbackClinics(lat?: number, lng?: number): Clinic[] {
-  return [
-    {
-      id: 'clinic-01',
-      name: 'Metro Veterinary Emergency & Specialty Hospital',
-      address: '452 Grand Boulevard, Healthcare District',
-      distance_km: 1.8,
-      rating: 4.9,
-      review_count: 342,
-      is_emergency_24x7: true,
-      phone: '+1 (555) 019-2831',
-      open_now: true,
-      latitude: lat || 37.7749,
-      longitude: lng || -122.4194,
-      google_maps_url: 'https://maps.google.com/?q=Metro+Veterinary+Hospital',
-      services: ['24/7 Trauma Care', 'Radiology / CT Scan', 'Soft Tissue Surgery', 'ICU Intensive Care'],
-      photo_url: 'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?auto=format&fit=crop&w=600&q=80'
-    },
-    {
-      id: 'clinic-02',
-      name: 'Companion Animal Wellness & Surgical Center',
-      address: '120 Elmwood Avenue, Westside',
-      distance_km: 3.4,
-      rating: 4.8,
-      review_count: 218,
-      is_emergency_24x7: false,
-      phone: '+1 (555) 024-8841',
-      open_now: true,
-      latitude: (lat || 37.7833) + 0.01,
-      longitude: (lng || -122.4167) + 0.01,
-      google_maps_url: 'https://maps.google.com/?q=Companion+Animal+Wellness+Center',
-      services: ['Vaccinations & Wellness', 'Dental Cleaning', 'Digital X-Ray', 'Microchipping'],
-      photo_url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=600&q=80'
-    }
-  ];
+function getFallbackClinics(_lat?: number, _lng?: number): Clinic[] {
+  return [];
 }
 
 function getFallbackReminders(): Reminder[] {

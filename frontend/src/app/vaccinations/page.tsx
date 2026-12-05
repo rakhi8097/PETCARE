@@ -276,7 +276,7 @@ function VaccinationsContent() {
                             {vac.vaccine_name}
                           </h3>
                           <span className="font-body text-xs text-light-on-surface-variant truncate">
-                            {pet?.name || 'Pet'} · {vac.clinic_name || 'Paws & Claws Clinic'}
+                            {pet?.name || 'Pet'} · {vac.clinic_name || 'Belgaum Veterinary Hospital'}
                           </span>
                         </div>
                       </div>
