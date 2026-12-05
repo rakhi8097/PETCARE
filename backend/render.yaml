@@ -19,9 +19,9 @@ services:
       - key: GROK_API_KEY
         sync: false
       - key: GROK_BASE_URL
-        value: https://api.x.ai/v1
+        value: https://api.groq.com/openai/v1
       - key: GROK_MODEL
-        value: grok-2-latest
+        value: openai/gpt-oss-120b
       - key: VISION_API_KEY
         sync: false
       - key: VISION_BASE_URL
