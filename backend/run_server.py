@@ -27,7 +27,10 @@ if sys.platform == "win32":
                     self._sock = None
                 server = getattr(self, "_server", None)
                 if server is not None:
-                    server._detach(self)
+                    try:
+                        server._detach()
+                    except TypeError:
+                        server._detach(self)
                     self._server = None
                 self._called_connection_lost = True
 
